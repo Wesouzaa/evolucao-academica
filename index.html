@@ -159,6 +159,50 @@ dialog h2{font-size:17px;color:var(--navy);font-weight:700}
 #preview.immersive[open]{padding:0;gap:0}
 }
 @media(prefers-reduced-motion:reduce){.track div{transition:none}}
+/* Palette from the reference: slate steel-blue to deep navy, cool white cards. */
+:root{
+ --navy:#152638;
+ --navy-deep:#101D2C;
+ --blue:#3C7196;
+ --blue-dark:#244E6D;
+ --ink:#152330;
+ --muted:#476071;
+ --line:#BDD0DC;
+ --soft:#CFE2EF;
+ --track:#385367;
+ --paper:#182B3C;
+ --white:#EDF5F8;
+ --on-dark:#F2F7FA;
+ --muted-on-dark:#CADDE8;
+ --accent-light:#8DBAD6;
+ --background:linear-gradient(125deg,#3A6075 0%,#233D52 35%,#182B3D 65%,#111F30 100%);
+}
+html{background:#182B3C}
+body{background:var(--background);background-attachment:fixed;color:var(--on-dark)}
+header{background:var(--navy-deep);border-bottom:1px solid #6C90A9}
+.brand{color:#D5E7F1}
+.summary h2,.progresslabel,footer p:first-child,dialog h2{color:var(--on-dark)}
+.progresslabel strong{color:var(--accent-light)}
+.stats>div{background:var(--white);border-color:#C5D7E2}
+.stats b{color:var(--navy-deep)}
+.stats>div:nth-child(2) b{color:var(--blue-dark)}
+.track div{background:var(--accent-light)}
+.toolbar,footer{border-color:#57758A}
+button{color:var(--navy-deep);background:var(--white);border-color:#B7CFDF}
+button[aria-pressed=true]{background:#BDD9E9;border-color:#93BCD5;color:#183F5B}
+.primary{background:var(--blue);border-color:#75A5C4;color:#fff}
+button:focus-visible,input:focus-visible{outline-color:#8EC8E7}
+.hint,footer small,#notice,#exportnotice{color:var(--muted-on-dark)}
+.courses{background:var(--white);border-color:#9CB8CA}
+.course{background:var(--white);color:var(--ink)}
+.course.done{background:var(--soft)}
+.empty{color:var(--muted)}
+dialog{background:var(--background);color:var(--on-dark);border-color:#54768E}
+dialog::backdrop{background:#0B1724C2}
+.previewstage{background:transparent}
+#preview.immersive[open]{background:var(--background)}
+@media(prefers-reduced-motion:reduce){.track div{transition:none}}
+
 </style></head><body><main><header><strong class="brand">PUCRS</strong><h1>MBA em Qualidade, Gestão e Engenharia de Processos</h1></header><section class="summary"><h2>Evolução acadêmica</h2><div class="stats"><div><small>Total</small><b>24</b></div><div><small>Concluídas</small><b id="completed">1</b></div><div><small>Pendentes</small><b id="pending">23</b></div></div><div class="progresslabel"><span>Progresso do MBA</span><strong id="percent">4,2%</strong></div><div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="24" aria-valuenow="1"><div id="bar"></div></div></section><div class="toolbar"><div class="filters" role="group" aria-label="Filtrar disciplinas"><button data-filter="all" aria-pressed="true">Todas</button><button data-filter="pending" aria-pressed="false">Pendentes</button><button data-filter="done" aria-pressed="false">Concluídas</button></div><button class="primary" id="export">Gerar imagem para postar</button></div><p class="hint">Toque em uma disciplina para marcar ou desmarcar. Seu progresso é salvo neste navegador.</p><div id="courses" class="courses"></div><footer><p>Evoluindo um pouco a cada dia.</p><small>Controle pessoal de estudos · Não é um documento oficial da PUCRS.</small><p id="notice" role="status"></p><div class="backup"><button id="save">Salvar backup</button><button id="restore">Restaurar backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></footer></main><dialog id="preview" aria-labelledby="preview-title"><div class="modalhead"><h2 id="preview-title">Imagem para publicação</h2><button id="close" aria-label="Fechar">✕</button></div><div class="previewstage"><button id="fullPreview" type="button" aria-label="Visualizar em tela cheia" aria-pressed="false"><img id="poster" alt="Prévia vertical da evolução acadêmica atualizada"></button></div><div class="modalactions"><button class="primary" id="download">Baixar PNG</button><button id="share">Compartilhar</button></div><p id="exportnotice" role="status"></p></dialog><script>'use strict';
 const subjects=['Aperfeiçoamento de Processos com Six Sigma','Lean Service','Auditorias da Qualidade','Ferramentas de Melhoria e Gestão','Análise Estratégica de Custos em Processos','e-Logística (Logística dos Processos Modernos)','Gestão Lean para melhoria contínua','Fatores Humanos e Engenharia de Resiliência','Qualidade como estratégia de Marketing','Gestão de Crise','Indústria 4.0','Mapeamento e Análise de Processos','Data Analysis para Gestão da Qualidade','Transformação Digital: Da Gestão do Conhecimento à Inovação','Gestão das Finanças Empresariais','Indicadores de Desempenho de Processos (BI e KPI)','A arte de liderar e inspirar','Estratégia em Tempos de Crise para Processos Empresariais','Métodos de Melhoria da Qualidade','Acreditação e certificação','Métodos sequenciais e ágeis para projetos','Profissional Integral: consciência e transformação social','Aplicação do Conhecimento: Prova Final e Preparo para o TCC','Orientação de TCC'];
 const $=id=>document.getElementById(id), key='mba-pucrs-checklist-v1', valid=a=>Array.isArray(a)&&a.every(x=>Number.isInteger(x)&&x>=1&&x<=24);
@@ -172,7 +216,7 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click'
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('save').addEventListener('click',()=>download(new Blob([JSON.stringify({version:1,concluidas:[...done].sort((a,b)=>a-b)},null,2)],{type:'application/json'}),'backup-mba.json'));
 $('restore').addEventListener('click',()=>$('file').click());$('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f)return;const obj=JSON.parse(await f.text());if(!valid(obj.concluidas)||obj.version!==1)throw Error('invalid');if(confirm('Substituir o progresso atual pelo backup?')){done=new Set(obj.concluidas);persist();render()}}catch(e){$('notice').textContent='Backup inválido. O progresso atual foi preservado.'}finally{$('file').value=''}});
-const palette={navy:'#183248',blue:'#376D94',ink:'#172731',muted:'#526674',line:'#C8D8E3',white:'#FFFFFF',soft:'#DDEBF5',track:'#D1DFE9',paper:'#F0F5F8',pale:'#D6E8F5'};
+const palette={navy:'#152638',navyDeep:'#101D2C',blue:'#3C7196',ink:'#152330',muted:'#476071',line:'#BDD0DC',white:'#EDF5F8',soft:'#CFE2EF',track:'#385367',pale:'#D5E7F1',light:'#F2F7FA',accent:'#8DBAD6',mutedLight:'#CADDE8'};
 function portraitDimensions(){
  const vw=window.visualViewport?.width||window.innerWidth,vh=window.visualViewport?.height||window.innerHeight;
  // Fill a portrait phone viewport; on desktop and rotated phones use the standard vertical 9:16.
@@ -191,8 +235,8 @@ function makePoster(dim){
  function fit(s,x,y,size,max,color,bold=false,align='left'){font(size,bold);while(g.measureText(s).width>max&&size>10){size-=.25;font(size,bold)}t(s,x,y,size,color,bold,align)}
  function wrap(s,size,max){font(size);let out=[],l='';for(const word of s.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>max){out.push(l);l=word}else l=n}if(l)out.push(l);return out}
  function check(x,y,sz,on){rr(x,y,sz,sz,3,on?p.blue:p.white,on?p.blue:'#8299AA',1.4);if(on){g.strokeStyle=p.white;g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(x+sz*.23,y+sz*.52);g.lineTo(x+sz*.43,y+sz*.72);g.lineTo(x+sz*.79,y+sz*.3);g.stroke()}}
- g.fillStyle=p.paper;g.fillRect(0,0,W,H);
- g.fillStyle=p.navy;g.fillRect(0,0,W,127);
+ const background=g.createLinearGradient(0,0,W,H*.55);background.addColorStop(0,'#3A6075');background.addColorStop(.35,'#233D52');background.addColorStop(.65,'#182B3D');background.addColorStop(1,'#111F30');g.fillStyle=background;g.fillRect(0,0,W,H);
+ g.fillStyle=p.navyDeep;g.fillRect(0,0,W,127);
  t('PUCRS',m+4,24,23,p.pale,true);
  fit('MBA em Qualidade, Gestão e Engenharia de Processos',m+4,53,22,inner-8,p.white,true);
  line(m+4,73,R-4,73,'#789BB5',1);
@@ -200,8 +244,8 @@ function makePoster(dim){
  const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(done.size),String(subjects.length-done.size)],fraction=done.size/subjects.length;
  const gap=9,sw=(inner-2*gap)/3;
  for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,p.white,p.line,1);t(vals[i],x+sw/2,166,42,i===1?p.blue:p.navy,true,'center');t(names[i],x+sw/2,197,15.5,p.muted,true,'center')}
- t('Progresso do MBA',m,236,18,p.navy,true);t(pct(),R,234,26,p.blue,true,'right');
- rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,p.blue);
+ t('Progresso do MBA',m,236,18,p.light,true);t(pct(),R,234,26,p.accent,true,'right');
+ rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,p.accent);
  const cols=2,rows=Math.ceil(subjects.length/cols),colW=(inner-gap)/2,start=273,end=H-52,rowH=(end-start)/rows;
  for(let j=0;j<cols;j++)rr(m+j*(colW+gap),start,colW,end-start,6,p.white,p.line,1);
  for(let i=0;i<subjects.length;i++){
@@ -216,8 +260,8 @@ function makePoster(dim){
    multi.forEach((s,j)=>t(s,tx,yy+(j-(multi.length-1)/2)*lh,size,p.ink,false));
    if(r<rows-1)line(x+5,y+rowH,x+colW-5,y+rowH,p.line,.85);
  }
- t('Evoluindo um pouco a cada dia.',W/2,H-32,17,p.navy,true,'center');
- t('Acompanhamento pessoal de estudos',W/2,H-13,12.5,p.muted,false,'center');
+ t('Evoluindo um pouco a cada dia.',W/2,H-32,17,p.light,true,'center');
+ t('Acompanhamento pessoal de estudos',W/2,H-13,12.5,p.mutedLight,false,'center');
  return c;
 }
 let renderSerial=0;
