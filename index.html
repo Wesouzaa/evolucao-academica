@@ -417,6 +417,24 @@ dialog::backdrop{background:#0B1724C2}
 .course{gap:10px}
 .num{padding-right:9px;min-width:31px}
 .name{font-family:"MBA Discipline","MBA Inter",Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.38}
+
+/* Approved dark steel-blue cards, white bold typography. */
+:root{--card-dark:#24465F;--card-done:#376D94;--card-border:#537B97;--card-text:#FFFFFF;--card-secondary:#DCEBF5;--num-light:#B2D6ED}
+.stats>div,.stats>div:nth-child(2){background:var(--card-dark);border-color:var(--card-border)}
+.stats>div:nth-child(2){background:var(--card-done);border-color:#85AFCB}
+.stats b,.stats>div:nth-child(2) b{color:var(--card-text)}
+.stats small{color:var(--card-secondary)}
+.courses{background:transparent;border:0;border-radius:0;gap:4px;overflow:visible}
+.course,.course:last-child{background:var(--card-dark);color:var(--card-text);border:1px solid #3B5A72;border-radius:5px}
+.course.done{background:var(--card-done);border-color:#85AFCB}
+.name{font-family:"MBA Inter",Arial,sans-serif;font-weight:700;color:var(--card-text)}
+.course input{accent-color:#DDEBF5;color-scheme:dark}
+.num{color:var(--num-light);border-color:#6B8DA5}
+.course.done .num,.status{color:#E1F1FB}
+.empty{color:var(--muted-on-dark)}
+button{background:var(--card-dark);color:var(--card-text);border-color:#66899F}
+button[aria-pressed=true],.primary{background:var(--card-done);color:var(--card-text);border-color:#85AFCB}
+
 </style></head><body><main><header><strong class="brand">PUCRS</strong><h1>MBA em Qualidade, Gestão e Engenharia de Processos</h1></header><section class="summary"><h2>Evolução acadêmica</h2><div class="stats"><div><small>Total</small><b>24</b></div><div><small>Concluídas</small><b id="completed">1</b></div><div><small>Pendentes</small><b id="pending">23</b></div></div><div class="progresslabel"><span>Progresso do MBA</span><strong id="percent">4,2%</strong></div><div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="24" aria-valuenow="1"><div id="bar"></div></div></section><div class="toolbar"><div class="filters" role="group" aria-label="Filtrar disciplinas"><button data-filter="all" aria-pressed="true">Todas</button><button data-filter="pending" aria-pressed="false">Pendentes</button><button data-filter="done" aria-pressed="false">Concluídas</button></div><button class="primary" id="export">Gerar imagem para postar</button></div><p class="hint">Toque em uma disciplina para marcar ou desmarcar. Seu progresso é salvo neste navegador.</p><div id="courses" class="courses"></div><footer><p>Evoluindo um pouco a cada dia.</p><small>Controle pessoal de estudos · Não é um documento oficial da PUCRS.</small><p id="notice" role="status"></p><div class="backup"><button id="save">Salvar backup</button><button id="restore">Restaurar backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></footer></main><dialog id="preview" aria-labelledby="preview-title"><div class="modalhead"><h2 id="preview-title">Imagem para publicação</h2><button id="close" aria-label="Fechar">✕</button></div><div class="previewstage"><button id="fullPreview" type="button" aria-label="Visualizar em tela cheia" aria-pressed="false"><img id="poster" alt="Prévia vertical da evolução acadêmica atualizada"></button></div><div class="modalactions"><button class="primary" id="download">Baixar PNG</button><button id="share">Compartilhar</button></div><p id="exportnotice" role="status"></p></dialog><script>'use strict';
 const subjects=['Aperfeiçoamento de Processos com Six Sigma','Lean Service','Auditorias da Qualidade','Ferramentas de Melhoria e Gestão','Análise Estratégica de Custos em Processos','e-Logística (Logística dos Processos Modernos)','Gestão Lean para melhoria contínua','Fatores Humanos e Engenharia de Resiliência','Qualidade como estratégia de Marketing','Gestão de Crise','Indústria 4.0','Mapeamento e Análise de Processos','Data Analysis para Gestão da Qualidade','Transformação Digital: Da Gestão do Conhecimento à Inovação','Gestão das Finanças Empresariais','Indicadores de Desempenho de Processos (BI e KPI)','A arte de liderar e inspirar','Estratégia em Tempos de Crise para Processos Empresariais','Métodos de Melhoria da Qualidade','Acreditação e certificação','Métodos sequenciais e ágeis para projetos','Profissional Integral: consciência e transformação social','Aplicação do Conhecimento: Prova Final e Preparo para o TCC','Orientação de TCC'];
 const $=id=>document.getElementById(id), key='mba-pucrs-checklist-v1', valid=a=>Array.isArray(a)&&a.every(x=>Number.isInteger(x)&&x>=1&&x<=24);
@@ -447,10 +465,10 @@ function makePoster(dim){
  function font(size,bold=false){g.font=(bold?'700 ':'400 ')+size+'px "MBA Inter", Arial, sans-serif'}
  function t(s,x,y,size,color=p.ink,bold=false,align='left'){font(size,bold);g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
  function fit(s,x,y,size,max,color,bold=false,align='left'){font(size,bold);while(g.measureText(s).width>max&&size>10){size-=.25;font(size,bold)}t(s,x,y,size,color,bold,align)}
- function nameFont(size){g.font='600 '+size+'px "MBA Discipline", "MBA Inter", Arial, sans-serif'}
- function nameText(s,x,y,size){nameFont(size);g.fillStyle=p.ink;g.textAlign='left';g.textBaseline='middle';g.fillText(s,x,y)}
+ function nameFont(size){font(size,true)}
+ function nameText(s,x,y,size){nameFont(size);g.fillStyle='#FFFFFF';g.textAlign='left';g.textBaseline='middle';g.fillText(s,x,y)}
  function wrap(s,size,max){nameFont(size);let out=[],l='';for(const word of s.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>max){out.push(l);l=word}else l=n}if(l)out.push(l);return out}
- function check(x,y,sz,on){rr(x,y,sz,sz,3,on?p.blue:p.white,on?p.blue:'#8299AA',1.4);if(on){g.strokeStyle=p.white;g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(x+sz*.23,y+sz*.52);g.lineTo(x+sz*.43,y+sz*.72);g.lineTo(x+sz*.79,y+sz*.3);g.stroke()}}
+ function check(x,y,sz,on){rr(x,y,sz,sz,3,on?'#DDEBF5':null,'#BDD8EA',1.4);if(on){g.strokeStyle='#24465F';g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(x+sz*.23,y+sz*.52);g.lineTo(x+sz*.43,y+sz*.72);g.lineTo(x+sz*.79,y+sz*.3);g.stroke()}}
  const background=g.createLinearGradient(0,0,W,H*.55);background.addColorStop(0,'#3A6075');background.addColorStop(.35,'#233D52');background.addColorStop(.65,'#182B3D');background.addColorStop(1,'#111F30');g.fillStyle=background;g.fillRect(0,0,W,H);
  g.fillStyle=p.navyDeep;g.fillRect(0,0,W,127);
  t('PUCRS',m+4,24,23,p.pale,true);
@@ -459,22 +477,20 @@ function makePoster(dim){
  t('EVOLUÇÃO ACADÊMICA',W/2,101,35,p.white,true,'center');
  const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(done.size),String(subjects.length-done.size)],fraction=done.size/subjects.length;
  const gap=9,sw=(inner-2*gap)/3;
- for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#C6DFED':p.white,p.line,1);t(vals[i],x+sw/2,166,42,i===1?'#285B7C':p.navy,true,'center');t(names[i],x+sw/2,197,15.5,p.muted,true,'center')}
- t('Progresso do MBA',m,236,18,p.light,true);t(pct(),R,234,26,p.accent,true,'right');
- rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,p.accent);
+ for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#376D94':'#24465F',i===1?'#85AFCB':'#537B97',1);t(vals[i],x+sw/2,166,42,'#FFFFFF',true,'center');t(names[i],x+sw/2,197,15.5,'#E0EBF3',true,'center')}
+ t('Progresso do MBA',m,236,18,p.light,true);t(pct(),R,234,26,'#A6D2EC',true,'right');
+ rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
  const cols=2,rows=Math.ceil(subjects.length/cols),colW=(inner-gap)/2,start=273,end=H-52,rowH=(end-start)/rows;
- for(let j=0;j<cols;j++)rr(m+j*(colW+gap),start,colW,end-start,6,p.white,p.line,1);
  for(let i=0;i<subjects.length;i++){
    const col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+gap),y=start+r*rowH,on=done.has(i+1);
-   if(on)rr(x+1,y+1,colW-2,rowH-2,3,p.soft);
-   const yy=y+rowH/2,sz=18;check(x+8,yy-sz/2,sz,on);
-   t(String(i+1).padStart(2,'0'),x+44,yy,20,p.blue,true,'center');
-   line(x+60,y+rowH*.26,x+60,y+rowH*.74,p.line,1);
+   rr(x,y,colW,rowH-4,5,on?'#376D94':'#24465F',on?'#85AFCB':'#3B5A72',.8);
+   const yy=y+(rowH-4)/2,sz=18;check(x+8,yy-sz/2,sz,on);
+   t(String(i+1).padStart(2,'0'),x+44,yy,20,on?'#E1F1FB':'#B2D6ED',true,'center');
+   line(x+60,y+rowH*.26,x+60,y+rowH*.74,'#6B8DA5',1);
    const tx=x+68,max=x+colW-tx-7;let size=Math.min(21.75,Math.max(18.5,rowH*.30)),multi=wrap(subjects[i],size,max);
-   while((multi.length*(size+2.5)>rowH-8||multi.length>3||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(subjects[i],size,max)}
-   const lh=Math.min(size+2.5,(rowH-5)/multi.length);
+   while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(subjects[i],size,max)}
+   const lh=Math.min(size+2.5,(rowH-9)/multi.length);
    multi.forEach((s,j)=>nameText(s,tx,yy+(j-(multi.length-1)/2)*lh,size));
-   if(r<rows-1)line(x+7,y+rowH,x+colW-7,y+rowH,'#C5D7E3',.9);
  }
  t('Evoluindo um pouco a cada dia.',W/2,H-32,17,p.light,true,'center');
  t('Acompanhamento pessoal de estudos',W/2,H-13,12.5,p.mutedLight,false,'center');
@@ -488,7 +504,7 @@ async function renderPoster(){
  const serial=++renderSerial,btn=$('export');btn.disabled=true;$('download').disabled=true;$('share').disabled=true;posterBlob=null;fullPreview.disabled=true;
  $('poster').removeAttribute('src');$('exportnotice').textContent='Gerando imagem vertical em alta resolução…';
  try{
-  if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 19px "MBA Inter"'),document.fonts.load('700 19px "MBA Inter"'),document.fonts.load('600 21px "MBA Discipline"')]);
+  if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 19px "MBA Inter"'),document.fonts.load('700 19px "MBA Inter"')]);
   const dim=portraitDimensions(),canvas=makePoster(dim);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('canvas')), 'image/png'));
   if(serial!==renderSerial)return;
