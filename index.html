@@ -101,7 +101,7 @@ html{background:var(--paper)}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "MBA Inter",Arial,Helvetica,sans-serif}
 main{width:100%;max-width:760px;margin:auto;padding:0 0 20px;min-height:100dvh}
 header{background:var(--navy);color:var(--white);padding:19px clamp(13px,3vw,24px) 17px;border-bottom:3px solid #7FA7C0}
-.brand{font-size:19px;font-weight:700;letter-spacing:.2px;color:#D6E8F5}
+.brand{font-size:17px;font-weight:700;letter-spacing:.2px;color:#D6E8F5}
 h1{font-size:clamp(18px,4.6vw,24px);line-height:1.28;margin:6px 0 0;font-weight:700}
 h2,p{margin:0}
 .summary{padding:16px 13px 14px}
@@ -109,7 +109,7 @@ h2,p{margin:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0;text-align:center}
 .stats>div{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:7px;padding:9px 3px}
 .stats small{display:block;color:var(--muted);font-size:clamp(10px,2.6vw,13px);font-weight:700;text-transform:uppercase}
-.stats b{font-size:clamp(29px,7vw,39px);line-height:1.2;color:var(--navy)}
+.stats b{font-size:clamp(26px,6.3vw,35px);line-height:1.2;color:var(--navy)}
 .stats>div:nth-child(2) b{color:var(--blue)}
 .progresslabel{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-weight:700;color:var(--navy);font-size:14px}
 .progresslabel strong{color:var(--blue-dark);font-size:23px;line-height:1}
@@ -170,12 +170,12 @@ dialog h2{font-size:17px;color:var(--navy);font-weight:700}
  --line:#BDD0DC;
  --soft:#CFE2EF;
  --track:#385367;
- --paper:#182B3C;
+ --paper:#192C40;
  --white:#EDF5F8;
  --on-dark:#F2F7FA;
  --muted-on-dark:#CADDE8;
  --accent-light:#8DBAD6;
- --background:linear-gradient(125deg,#3A6075 0%,#233D52 35%,#182B3D 65%,#111F30 100%);
+ --background:#192C40;
 }
 html{background:#182B3C}
 body{background:var(--background);background-attachment:fixed;color:var(--on-dark)}
@@ -419,14 +419,14 @@ dialog::backdrop{background:#0B1724C2}
 .name{font-family:"MBA Discipline","MBA Inter",Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.38}
 
 /* Approved dark steel-blue cards, white bold typography. */
-:root{--card-dark:#24465F;--card-done:#376D94;--card-border:#537B97;--card-text:#FFFFFF;--card-secondary:#DCEBF5;--num-light:#B2D6ED}
+:root{--card-dark:#24465F;--card-done:#3B739B;--card-border:#43637B;--card-text:#FFFFFF;--card-secondary:#DCEBF5;--num-light:#B2D6ED}
 .stats>div,.stats>div:nth-child(2){background:var(--card-dark);border-color:var(--card-border)}
-.stats>div:nth-child(2){background:var(--card-done);border-color:#85AFCB}
+.stats>div:nth-child(2){background:var(--card-done);border-color:#739BB7}
 .stats b,.stats>div:nth-child(2) b{color:var(--card-text)}
 .stats small{color:var(--card-secondary)}
 .courses{background:transparent;border:0;border-radius:0;gap:4px;overflow:visible}
-.course,.course:last-child{background:var(--card-dark);color:var(--card-text);border:1px solid #3B5A72;border-radius:5px}
-.course.done{background:var(--card-done);border-color:#85AFCB}
+.course,.course:last-child{background:var(--card-dark);color:var(--card-text);border:1px solid #304C63;border-radius:5px;padding-block:12px}
+.course.done{background:var(--card-done);border-color:#739BB7}
 .name{font-family:"MBA Inter",Arial,sans-serif;font-weight:400;color:var(--card-text)}
 .course input{accent-color:#DDEBF5;color-scheme:dark}
 .num{color:var(--num-light);border-color:#6B8DA5}
@@ -472,21 +472,21 @@ function makePoster(dim){
  function nameText(s,x,y,size){nameFont(size);g.fillStyle='#FFFFFF';g.textAlign='left';g.textBaseline='middle';g.fillText(s,x,y)}
  function wrap(s,size,max,fitBold=false){font(size,fitBold);let out=[],l='';for(const word of s.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>max){out.push(l);l=word}else l=n}if(l)out.push(l);return out}
  function check(x,y,sz,on){rr(x,y,sz,sz,3,on?'#DDEBF5':null,'#BDD8EA',1.4);if(on){g.strokeStyle='#24465F';g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(x+sz*.23,y+sz*.52);g.lineTo(x+sz*.43,y+sz*.72);g.lineTo(x+sz*.79,y+sz*.3);g.stroke()}}
- const background=g.createLinearGradient(0,0,W,H*.55);background.addColorStop(0,'#3A6075');background.addColorStop(.35,'#233D52');background.addColorStop(.65,'#182B3D');background.addColorStop(1,'#111F30');g.fillStyle=background;g.fillRect(0,0,W,H);
+ g.fillStyle='#192C40';g.fillRect(0,0,W,H);
  g.fillStyle=p.navyDeep;g.fillRect(0,0,W,127);
- t('PUCRS',m+4,24,23,p.pale,true);
+ t('PUCRS',m+4,24,20.7,p.pale,true);
  fit('MBA em Qualidade, Gestão e Engenharia de Processos',m+4,53,22,inner-8,p.white,true);
  line(m+4,73,R-4,73,'#789BB5',1);
  t('EVOLUÇÃO ACADÊMICA',W/2,101,32,p.white,true,'center');
  const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(done.size),String(subjects.length-done.size)],fraction=done.size/subjects.length;
  const gap=9,sw=(inner-2*gap)/3;
- for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#376D94':'#24465F',i===1?'#85AFCB':'#537B97',1);t(vals[i],x+sw/2,166,42,'#FFFFFF',true,'center');t(names[i],x+sw/2,197,15.5,'#E0EBF3',true,'center')}
+ for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#3B739B':'#24465F',i===1?'#739BB7':'#43637B',.8);t(vals[i],x+sw/2,166,38,'#FFFFFF',true,'center');t(names[i],x+sw/2,197,15.5,'#E0EBF3',true,'center')}
  t('Progresso do MBA',m,236,18,p.light,true);t(pct(),R,234,26,'#A6D2EC',true,'right');
  rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
  const cols=2,rows=Math.ceil(subjects.length/cols),colW=(inner-gap)/2,start=273,end=H-52,rowH=(end-start)/rows;
  for(let i=0;i<subjects.length;i++){
    const col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+gap),y=start+r*rowH,on=done.has(i+1);
-   rr(x,y,colW,rowH-4,5,on?'#376D94':'#24465F',on?'#85AFCB':'#3B5A72',.8);
+   rr(x,y,colW,rowH-4,5,on?'#3B739B':'#24465F',on?'#739BB7':'#304C63',.65);
    const yy=y+(rowH-4)/2,sz=18;check(x+8,yy-sz/2,sz,on);
    t(String(i+1).padStart(2,'0'),x+44,yy,20,on?'#E1F1FB':'#B2D6ED',true,'center');
    line(x+60,y+rowH*.26,x+60,y+rowH*.74,'#6B8DA5',1);
@@ -495,7 +495,7 @@ function makePoster(dim){
    // Apply the same 5% reduction to every fitted discipline title.
    size*=.95;multi=wrap(subjects[i],size,max);
    // Keep a consistent 1.28 line spacing and reserve vertical padding on every card.
-   while((size+(multi.length-1)*size*1.28>rowH-12||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>10){size-=.25;multi=wrap(subjects[i],size,max)}
+   while((size+(multi.length-1)*size*1.28>rowH-(multi.length>=3?15:12)||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>10){size-=.25;multi=wrap(subjects[i],size,max)}
    const lh=size*1.28;
    multi.forEach((s,j)=>nameText(s,tx,yy+(j-(multi.length-1)/2)*lh,size));
  }
