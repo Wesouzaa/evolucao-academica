@@ -424,7 +424,7 @@ dialog::backdrop{background:#0B1724C2}
 .stats>div:nth-child(2){background:var(--card-done);border-color:#739BB7}
 .stats b,.stats>div:nth-child(2) b{color:var(--card-text)}
 .stats small{color:var(--card-secondary)}
-.courses{background:transparent;border:0;border-radius:0;gap:4px;overflow:visible}
+.courses{background:transparent;border:0;border-radius:0;row-gap:4.8px;column-gap:4.4px;overflow:visible}
 .course,.course:last-child{background:var(--card-dark);color:var(--card-text);border:1px solid #304C63;border-radius:5px;padding-block:12px}
 .course.done{background:var(--card-done);border-color:#739BB7}
 .name{font-family:"MBA Inter",Arial,sans-serif;font-weight:400;color:var(--card-text)}
@@ -492,7 +492,7 @@ function makePoster(dim,selection='all',completed=done){
  t('Progresso do MBA',m,236,18,p.light,true);t((fraction*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',R,234,26,'#A6D2EC',true,'right');
  rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
  const entries=getEntries(selection,completed),filtered=selection!=='all',single=filtered&&entries.length<=8;
- const cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*gap)/cols,baseStart=filtered?310:273,end=H-14;
+ const colGap=9.9,rowGap=4.8,cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*colGap)/cols,baseStart=filtered?310:273,end=H-14;
  const rowH=single?Math.min(entries.length<=2?168:140,(end-baseStart)/rows):(end-baseStart)/rows;
  const start=single?baseStart+Math.max(0,(end-baseStart-rowH*rows)/2):baseStart;
  if(filtered){
@@ -503,12 +503,12 @@ function makePoster(dim,selection='all',completed=done){
    t(selection==='done'?'Nenhuma disciplina concluída ainda.':'Todas as disciplinas estão concluídas!',W/2,start+rowH/2,22,p.light,false,'center');
  }
  for(let i=0;i<entries.length;i++){
-   const entry=entries[i],col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+gap),y=start+r*rowH,on=completed.has(entry.id);
-   rr(x,y,colW,rowH-4,5,on?'#3B739B':'#24465F',on?'#739BB7':'#304C63',.65);
-   const yy=y+(rowH-4)/2,sz=single?26:18;check(x+(single?13:8),yy-sz/2,sz,on);
+   const entry=entries[i],col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+colGap),y=start+r*rowH,on=completed.has(entry.id);
+   rr(x,y,colW,rowH-rowGap,5,on?'#3B739B':'#24465F',on?'#739BB7':'#304C63',.65);
+   const yy=y+(rowH-rowGap)/2,sz=single?26:18;check(x+(single?13:8),yy-sz/2,sz,on);
    t(String(entry.id).padStart(2,'0'),x+(single?67:44),yy,single?28:20,on?'#E1F1FB':'#B2D6ED',true,'center');
    line(x+(single?92:60),y+rowH*.26,x+(single?92:60),y+rowH*.74,'#6B8DA5',1);
-   const tx=x+(single?106:68),max=x+colW-tx-(single?15:7);let size=Math.min(single?32:21.75,Math.max(18.5,rowH*.30)),multi=wrap(entry.name,size,max,true);
+   const tx=x+(single?106:68),max=x+colW-tx-(single?15:7-(colGap-gap)/2);let size=Math.min(single?32:21.75,Math.max(18.5,rowH*.30)),multi=wrap(entry.name,size,max,true);
    while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{font(size,true);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(entry.name,size,max,true)}
    // Apply the same 5% reduction to every fitted discipline title.
    size*=.95;multi=wrap(entry.name,size,max);
