@@ -427,7 +427,7 @@ dialog::backdrop{background:#0B1724C2}
 .courses{background:transparent;border:0;border-radius:0;gap:4px;overflow:visible}
 .course,.course:last-child{background:var(--card-dark);color:var(--card-text);border:1px solid #3B5A72;border-radius:5px}
 .course.done{background:var(--card-done);border-color:#85AFCB}
-.name{font-family:"MBA Inter",Arial,sans-serif;font-weight:700;color:var(--card-text)}
+.name{font-family:"MBA Inter",Arial,sans-serif;font-weight:400;color:var(--card-text)}
 .course input{accent-color:#DDEBF5;color-scheme:dark}
 .num{color:var(--num-light);border-color:#6B8DA5}
 .course.done .num,.status{color:#E1F1FB}
@@ -468,9 +468,9 @@ function makePoster(dim){
  function font(size,bold=false){g.font=(bold?'700 ':'400 ')+size+'px "MBA Inter", Arial, sans-serif'}
  function t(s,x,y,size,color=p.ink,bold=false,align='left'){font(size,bold);g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
  function fit(s,x,y,size,max,color,bold=false,align='left'){font(size,bold);while(g.measureText(s).width>max&&size>10){size-=.25;font(size,bold)}t(s,x,y,size,color,bold,align)}
- function nameFont(size){font(size,true)}
+ function nameFont(size){font(size,false)}
  function nameText(s,x,y,size){nameFont(size);g.fillStyle='#FFFFFF';g.textAlign='left';g.textBaseline='middle';g.fillText(s,x,y)}
- function wrap(s,size,max){nameFont(size);let out=[],l='';for(const word of s.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>max){out.push(l);l=word}else l=n}if(l)out.push(l);return out}
+ function wrap(s,size,max,fitBold=false){font(size,fitBold);let out=[],l='';for(const word of s.split(' ')){const n=l?l+' '+word:word;if(l&&g.measureText(n).width>max){out.push(l);l=word}else l=n}if(l)out.push(l);return out}
  function check(x,y,sz,on){rr(x,y,sz,sz,3,on?'#DDEBF5':null,'#BDD8EA',1.4);if(on){g.strokeStyle='#24465F';g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(x+sz*.23,y+sz*.52);g.lineTo(x+sz*.43,y+sz*.72);g.lineTo(x+sz*.79,y+sz*.3);g.stroke()}}
  const background=g.createLinearGradient(0,0,W,H*.55);background.addColorStop(0,'#3A6075');background.addColorStop(.35,'#233D52');background.addColorStop(.65,'#182B3D');background.addColorStop(1,'#111F30');g.fillStyle=background;g.fillRect(0,0,W,H);
  g.fillStyle=p.navyDeep;g.fillRect(0,0,W,127);
@@ -490,8 +490,8 @@ function makePoster(dim){
    const yy=y+(rowH-4)/2,sz=18;check(x+8,yy-sz/2,sz,on);
    t(String(i+1).padStart(2,'0'),x+44,yy,20,on?'#E1F1FB':'#B2D6ED',true,'center');
    line(x+60,y+rowH*.26,x+60,y+rowH*.74,'#6B8DA5',1);
-   const tx=x+68,max=x+colW-tx-7;let size=Math.min(21.75,Math.max(18.5,rowH*.30)),multi=wrap(subjects[i],size,max);
-   while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(subjects[i],size,max)}
+   const tx=x+68,max=x+colW-tx-7;let size=Math.min(21.75,Math.max(18.5,rowH*.30)),multi=wrap(subjects[i],size,max,true);
+   while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{font(size,true);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(subjects[i],size,max,true)}
    // Apply the same 5% reduction to every fitted discipline title.
    size*=.95;multi=wrap(subjects[i],size,max);
    const lh=Math.min(size+2.5,(rowH-9)/multi.length);
