@@ -452,11 +452,18 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 $('save').addEventListener('click',()=>download(new Blob([JSON.stringify({version:1,concluidas:[...done].sort((a,b)=>a-b)},null,2)],{type:'application/json'}),'backup-mba.json'));
 $('restore').addEventListener('click',()=>$('file').click());$('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f)return;const obj=JSON.parse(await f.text());if(!valid(obj.concluidas)||obj.version!==1)throw Error('invalid');if(confirm('Substituir o progresso atual pelo backup?')){done=new Set(obj.concluidas);persist();render()}}catch(e){$('notice').textContent='Backup inválido. O progresso atual foi preservado.'}finally{$('file').value=''}});
 const palette={navy:'#152638',navyDeep:'#101D2C',blue:'#3C7196',ink:'#152330',muted:'#476071',line:'#BDD0DC',white:'#EDF5F8',soft:'#C3DCEB',track:'#385367',pale:'#D5E7F1',light:'#F2F7FA',accent:'#8DBAD6',mutedLight:'#CADDE8'};
-function portraitDimensions(){
+function portraitDimensions(selection='all',completed=done){
  const vw=window.visualViewport?.width||window.innerWidth,vh=window.visualViewport?.height||window.innerHeight;
  // Fill a portrait phone viewport; on desktop and rotated phones use the standard vertical 9:16.
  const ratio=vw<=780&&vh>vw?Math.max(.43,Math.min(.72,vw/vh)):9/16;
- return {width:Math.round(3840*ratio),height:3840};
+ const fullWidth=Math.round(3840*ratio),fullH=720*3840/fullWidth;
+ if(selection==='all')return {width:fullWidth,height:3840};
+ // Keep every export portrait, but size filtered artwork to the visible list.
+ const count=getEntries(selection,completed).length,single=count<=8,rows=Math.max(1,Math.ceil(count/(single?1:2)));
+ const preferredRow=single?132:Math.max(65,Math.min(100,(fullH-325)/12));
+ const contentH=Math.max(800,310+rows*preferredRow+52);
+ const targetH=Math.min(fullH,contentH);
+ return {width:Math.round(3840*720/targetH),height:3840};
 }
 function getEntries(selection,completed){return subjects.map((name,i)=>({name,id:i+1})).filter(x=>selection==='all'||(selection==='done'?completed.has(x.id):!completed.has(x.id)))}
 function makePoster(dim,selection='all',completed=done){
@@ -486,7 +493,7 @@ function makePoster(dim,selection='all',completed=done){
  rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
  const entries=getEntries(selection,completed),filtered=selection!=='all',single=filtered&&entries.length<=8;
  const cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*gap)/cols,baseStart=filtered?310:273,end=H-52;
- const rowH=single?Math.min(172,(end-baseStart)/rows):(end-baseStart)/rows;
+ const rowH=single?Math.min(entries.length<=2?168:132,(end-baseStart)/rows):(end-baseStart)/rows;
  const start=single?baseStart+Math.max(0,(end-baseStart-rowH*rows)/2):baseStart;
  if(filtered){
    const section=selection==='done'?'DISCIPLINAS CONCLUÍDAS':'DISCIPLINAS PENDENTES';
@@ -523,7 +530,7 @@ async function renderPoster(){
  $('poster').removeAttribute('src');$('exportnotice').textContent='Gerando imagem vertical em alta resolução…';
  try{
   if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 19px "MBA Inter"'),document.fonts.load('700 19px "MBA Inter"')]);
-  const dim=portraitDimensions(),canvas=makePoster(dim,selection,completed);
+  const dim=portraitDimensions(selection,completed),canvas=makePoster(dim,selection,completed);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('canvas')), 'image/png'));
   if(serial!==renderSerial)return;
   if(posterURL)URL.revokeObjectURL(posterURL);
