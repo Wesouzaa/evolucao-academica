@@ -105,7 +105,7 @@ header{background:var(--navy);color:var(--white);padding:19px clamp(13px,3vw,24p
 h1{font-size:clamp(18px,4.6vw,24px);line-height:1.28;margin:6px 0 0;font-weight:700}
 h2,p{margin:0}
 .summary{padding:16px 13px 14px}
-.summary h2{font-size:clamp(21px,4.75vw,28px);color:var(--navy);text-align:center;line-height:1.2;font-weight:700}
+.summary h2{font-size:clamp(19px,4.3vw,25px);color:var(--navy);text-align:center;line-height:1.2;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0;text-align:center}
 .stats>div{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:7px;padding:9px 3px}
 .stats small{display:block;color:var(--muted);font-size:clamp(10px,2.6vw,13px);font-weight:700;text-transform:uppercase}
@@ -438,7 +438,7 @@ button[aria-pressed=true],.primary{background:var(--card-done);color:var(--card-
 
 /* 5% reduction applied uniformly to all discipline names. */
 .name{font-size:15.2px;line-height:1.55}
-</style></head><body><main><header><strong class="brand">PUCRS</strong><h1>MBA em Qualidade, Gestão e Engenharia de Processos</h1></header><section class="summary"><h2>Evolução acadêmica</h2><div class="stats"><div><small>Total</small><b>24</b></div><div><small>Concluídas</small><b id="completed">1</b></div><div><small>Pendentes</small><b id="pending">23</b></div></div><div class="progresslabel"><span>Progresso do MBA</span><strong id="percent">4,2%</strong></div><div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="24" aria-valuenow="1"><div id="bar"></div></div></section><div class="toolbar"><div class="filters" role="group" aria-label="Filtrar disciplinas"><button data-filter="all" aria-pressed="true">Todas</button><button data-filter="pending" aria-pressed="false">Pendentes</button><button data-filter="done" aria-pressed="false">Concluídas</button></div><button class="primary" id="export">Gerar imagem para postar</button></div><p class="hint">Toque em uma disciplina para marcar ou desmarcar. Seu progresso é salvo neste navegador.</p><div id="courses" class="courses"></div><footer><p>Evoluindo um pouco a cada dia.</p><small>Não é um documento oficial da PUCRS.</small><p id="notice" role="status"></p><div class="backup"><button id="save">Salvar backup</button><button id="restore">Restaurar backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></footer></main><dialog id="preview" aria-labelledby="preview-title"><div class="modalhead"><h2 id="preview-title">Imagem para publicação</h2><button id="close" aria-label="Fechar">✕</button></div><div class="previewstage"><button id="fullPreview" type="button" aria-label="Visualizar em tela cheia" aria-pressed="false"><img id="poster" alt="Prévia vertical da evolução acadêmica atualizada"></button></div><div class="modalactions"><button class="primary" id="download">Baixar PNG</button><button id="share">Compartilhar</button></div><p id="exportnotice" role="status"></p></dialog><script>'use strict';
+</style></head><body><main><header><strong class="brand">PUCRS</strong><h1>MBA em Qualidade, Gestão e Engenharia de Processos</h1></header><section class="summary"><h2>Evoluindo um pouco a cada dia.</h2><div class="stats"><div><small>Total</small><b>24</b></div><div><small>Concluídas</small><b id="completed">1</b></div><div><small>Pendentes</small><b id="pending">23</b></div></div><div class="progresslabel"><span>Progresso do MBA</span><strong id="percent">4,2%</strong></div><div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="24" aria-valuenow="1"><div id="bar"></div></div></section><div class="toolbar"><div class="filters" role="group" aria-label="Filtrar disciplinas"><button data-filter="all" aria-pressed="true">Todas</button><button data-filter="pending" aria-pressed="false">Pendentes</button><button data-filter="done" aria-pressed="false">Concluídas</button></div><button class="primary" id="export">Gerar imagem para postar</button></div><p class="hint">Toque em uma disciplina para marcar ou desmarcar. Seu progresso é salvo neste navegador.</p><div id="courses" class="courses"></div><footer><small>Não é um documento oficial da PUCRS.</small><p id="notice" role="status"></p><div class="backup"><button id="save">Salvar backup</button><button id="restore">Restaurar backup</button><input id="file" type="file" accept=".json,application/json" hidden></div></footer></main><dialog id="preview" aria-labelledby="preview-title"><div class="modalhead"><h2 id="preview-title">Imagem para publicação</h2><button id="close" aria-label="Fechar">✕</button></div><div class="previewstage"><button id="fullPreview" type="button" aria-label="Visualizar em tela cheia" aria-pressed="false"><img id="poster" alt="Prévia vertical da evolução acadêmica atualizada"></button></div><div class="modalactions"><button class="primary" id="download">Baixar PNG</button><button id="share">Compartilhar</button></div><p id="exportnotice" role="status"></p></dialog><script>'use strict';
 const subjects=['Aperfeiçoamento de Processos com Six Sigma','Lean Service','Auditorias da Qualidade','Ferramentas de Melhoria e Gestão','Análise Estratégica de Custos em Processos','e-Logística (Logística dos Processos Modernos)','Gestão Lean para melhoria contínua','Fatores Humanos e Engenharia de Resiliência','Qualidade como estratégia de Marketing','Gestão de Crise','Indústria 4.0','Mapeamento e Análise de Processos','Data Analysis para Gestão da Qualidade','Transformação Digital: Da Gestão do Conhecimento à Inovação','Gestão das Finanças Empresariais','Indicadores de Desempenho de Processos (BI e KPI)','A arte de liderar e inspirar','Estratégia em Tempos de Crise para Processos Empresariais','Métodos de Melhoria da Qualidade','Acreditação e certificação','Métodos sequenciais e ágeis para projetos','Profissional Integral: consciência e transformação social','Aplicação do Conhecimento: Prova Final e Preparo para o TCC','Orientação de TCC'];
 const $=id=>document.getElementById(id), key='mba-pucrs-checklist-v1', valid=a=>Array.isArray(a)&&a.every(x=>Number.isInteger(x)&&x>=1&&x<=24);
 let done=new Set([1]), filter='all', posterBlob=null, posterURL=null;
@@ -460,8 +460,8 @@ function portraitDimensions(selection='all',completed=done){
  if(selection==='all')return {width:fullWidth,height:3840};
  // Keep every export portrait, but size filtered artwork to the visible list.
  const count=getEntries(selection,completed).length,single=count<=8,rows=Math.max(1,Math.ceil(count/(single?1:2)));
- const preferredRow=single?132:Math.max(65,Math.min(100,(fullH-325)/12));
- const contentH=Math.max(800,310+rows*preferredRow+52);
+ const preferredRow=single?140:Math.max(65,Math.min(100,(fullH-287)/12));
+ const contentH=Math.max(800,310+rows*preferredRow+14);
  const targetH=Math.min(fullH,contentH);
  return {width:Math.round(3840*720/targetH),height:3840};
 }
@@ -485,15 +485,15 @@ function makePoster(dim,selection='all',completed=done){
  t('PUCRS',m+4,24,20.7,p.pale,true);
  fit('MBA em Qualidade, Gestão e Engenharia de Processos',m+4,53,22,inner-8,p.white,true);
  line(m+4,73,R-4,73,'#789BB5',1);
- t('EVOLUÇÃO ACADÊMICA',W/2,101,32,p.white,true,'center');
+ t('Evoluindo um pouco a cada dia.',W/2,101,24,p.white,true,'center');
  const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(completed.size),String(subjects.length-completed.size)],fraction=completed.size/subjects.length;
  const gap=9,sw=(inner-2*gap)/3;
  for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#3B739B':'#24465F',i===1?'#739BB7':'#43637B',.8);t(vals[i],x+sw/2,166,38,'#FFFFFF',true,'center');t(names[i],x+sw/2,197,15.5,'#E0EBF3',true,'center')}
  t('Progresso do MBA',m,236,18,p.light,true);t((fraction*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',R,234,26,'#A6D2EC',true,'right');
  rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
  const entries=getEntries(selection,completed),filtered=selection!=='all',single=filtered&&entries.length<=8;
- const cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*gap)/cols,baseStart=filtered?310:273,end=H-52;
- const rowH=single?Math.min(entries.length<=2?168:132,(end-baseStart)/rows):(end-baseStart)/rows;
+ const cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*gap)/cols,baseStart=filtered?310:273,end=H-14;
+ const rowH=single?Math.min(entries.length<=2?168:140,(end-baseStart)/rows):(end-baseStart)/rows;
  const start=single?baseStart+Math.max(0,(end-baseStart-rowH*rows)/2):baseStart;
  if(filtered){
    const section=selection==='done'?'DISCIPLINAS CONCLUÍDAS':'DISCIPLINAS PENDENTES';
@@ -517,7 +517,6 @@ function makePoster(dim,selection='all',completed=done){
    const lh=size*1.28;
    multi.forEach((s,j)=>nameText(s,tx,yy+(j-(multi.length-1)/2)*lh,size));
  }
- t('Evoluindo um pouco a cada dia.',W/2,H-26,20.5,p.light,true,'center');
  return c;
 }
 let renderSerial=0;
