@@ -446,7 +446,7 @@ try{const raw=localStorage.getItem(key);if(raw!==null){const a=JSON.parse(raw);i
 function persist(){try{localStorage.setItem(key,JSON.stringify([...done]));$('notice').textContent='Progresso salvo neste navegador.'}catch(e){$('notice').textContent='Armazenamento indisponível. Salve um backup.'}}
 function pct(){return (done.size/24*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'}
 function updateGridRows(list,count){const cols=Number(getComputedStyle(list).getPropertyValue("--cols"))||1;list.style.setProperty("--rows",Math.max(1,Math.ceil(count/cols)))}
-function render(){ $('completed').textContent=done.size;$('pending').textContent=24-done.size;$('percent').textContent=pct();$('bar').style.width=done.size/24*100+'%';document.querySelector('.track').setAttribute('aria-valuenow',done.size);const entries=subjects.map((name,i)=>({name,id:i+1})).filter(x=>filter==='all'||(filter==='done'?done.has(x.id):!done.has(x.id)));const list=$('courses');list.replaceChildren();updateGridRows(list,entries.length);for(const x of entries){const label=document.createElement('label');label.className='course'+(done.has(x.id)?' done':'');const input=document.createElement('input');input.type='checkbox';input.checked=done.has(x.id);input.setAttribute('aria-label',x.name);const num=document.createElement('span');num.className='num';num.textContent=String(x.id).padStart(2,'0');const title=document.createElement('span');title.className='name';title.textContent=x.name;if(input.checked){const status=document.createElement('span');status.className='status';status.textContent='CONCLUÍDA';title.append(status)}input.addEventListener('change',()=>{if(input.checked)done.add(x.id);else done.delete(x.id);persist();render();const next=list.querySelector('input[aria-label="'+CSS.escape(x.name)+'"]');if(next)next.focus({preventScroll:true});});label.append(input,num,title);list.append(label)}if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent=filter==='done'?'Nenhuma disciplina concluída ainda.':'Todas as disciplinas estão concluídas!';list.append(p)}}
+function render(){ $('completed').textContent=done.size;$('pending').textContent=24-done.size;$('percent').textContent=pct();$('bar').style.width=done.size/24*100+'%';document.querySelector('.track').setAttribute('aria-valuenow',done.size);const entries=getEntries(filter,done);const list=$('courses');list.replaceChildren();updateGridRows(list,entries.length);for(const x of entries){const label=document.createElement('label');label.className='course'+(done.has(x.id)?' done':'');const input=document.createElement('input');input.type='checkbox';input.checked=done.has(x.id);input.setAttribute('aria-label',x.name);const num=document.createElement('span');num.className='num';num.textContent=String(x.id).padStart(2,'0');const title=document.createElement('span');title.className='name';title.textContent=x.name;if(input.checked){const status=document.createElement('span');status.className='status';status.textContent='CONCLUÍDA';title.append(status)}input.addEventListener('change',()=>{if(input.checked)done.add(x.id);else done.delete(x.id);persist();render();const next=list.querySelector('input[aria-label="'+CSS.escape(x.name)+'"]');if(next)next.focus({preventScroll:true});});label.append(input,num,title);list.append(label)}if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent=filter==='done'?'Nenhuma disciplina concluída ainda.':'Todas as disciplinas estão concluídas!';list.append(p)}}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('save').addEventListener('click',()=>download(new Blob([JSON.stringify({version:1,concluidas:[...done].sort((a,b)=>a-b)},null,2)],{type:'application/json'}),'backup-mba.json'));
@@ -458,7 +458,8 @@ function portraitDimensions(){
  const ratio=vw<=780&&vh>vw?Math.max(.43,Math.min(.72,vw/vh)):9/16;
  return {width:Math.round(3840*ratio),height:3840};
 }
-function makePoster(dim){
+function getEntries(selection,completed){return subjects.map((name,i)=>({name,id:i+1})).filter(x=>selection==='all'||(selection==='done'?completed.has(x.id):!completed.has(x.id)))}
+function makePoster(dim,selection='all',completed=done){
  const W=720,H=W*dim.height/dim.width,S=dim.width/W;
  const c=document.createElement('canvas');c.width=dim.width;c.height=dim.height;
  const g=c.getContext('2d');g.scale(S,S);
@@ -478,24 +479,34 @@ function makePoster(dim){
  fit('MBA em Qualidade, Gestão e Engenharia de Processos',m+4,53,22,inner-8,p.white,true);
  line(m+4,73,R-4,73,'#789BB5',1);
  t('EVOLUÇÃO ACADÊMICA',W/2,101,32,p.white,true,'center');
- const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(done.size),String(subjects.length-done.size)],fraction=done.size/subjects.length;
+ const names=['DISCIPLINAS','CONCLUÍDAS','PENDENTES'],vals=[String(subjects.length),String(completed.size),String(subjects.length-completed.size)],fraction=completed.size/subjects.length;
  const gap=9,sw=(inner-2*gap)/3;
  for(let i=0;i<3;i++){let x=m+i*(sw+gap);rr(x,139,sw,76,7,i===1?'#3B739B':'#24465F',i===1?'#739BB7':'#43637B',.8);t(vals[i],x+sw/2,166,38,'#FFFFFF',true,'center');t(names[i],x+sw/2,197,15.5,'#E0EBF3',true,'center')}
- t('Progresso do MBA',m,236,18,p.light,true);t(pct(),R,234,26,'#A6D2EC',true,'right');
+ t('Progresso do MBA',m,236,18,p.light,true);t((fraction*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',R,234,26,'#A6D2EC',true,'right');
  rr(m,251,inner,9,4.5,p.track);rr(m,251,inner*fraction,9,4.5,'#A6D2EC');
- const cols=2,rows=Math.ceil(subjects.length/cols),colW=(inner-gap)/2,start=273,end=H-52,rowH=(end-start)/rows;
- for(let i=0;i<subjects.length;i++){
-   const col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+gap),y=start+r*rowH,on=done.has(i+1);
+ const entries=getEntries(selection,completed),filtered=selection!=='all',single=filtered&&entries.length<=8;
+ const cols=single?1:2,rows=Math.max(1,Math.ceil(entries.length/cols)),colW=(inner-(cols-1)*gap)/cols,baseStart=filtered?310:273,end=H-52;
+ const rowH=single?Math.min(172,(end-baseStart)/rows):(end-baseStart)/rows;
+ const start=single?baseStart+Math.max(0,(end-baseStart-rowH*rows)/2):baseStart;
+ if(filtered){
+   const section=selection==='done'?'DISCIPLINAS CONCLUÍDAS':'DISCIPLINAS PENDENTES';
+   t(section,W/2,start-22,21,p.light,true,'center');
+ }
+ if(!entries.length){
+   t(selection==='done'?'Nenhuma disciplina concluída ainda.':'Todas as disciplinas estão concluídas!',W/2,start+rowH/2,22,p.light,false,'center');
+ }
+ for(let i=0;i<entries.length;i++){
+   const entry=entries[i],col=Math.floor(i/rows),r=i%rows,x=m+col*(colW+gap),y=start+r*rowH,on=completed.has(entry.id);
    rr(x,y,colW,rowH-4,5,on?'#3B739B':'#24465F',on?'#739BB7':'#304C63',.65);
-   const yy=y+(rowH-4)/2,sz=18;check(x+8,yy-sz/2,sz,on);
-   t(String(i+1).padStart(2,'0'),x+44,yy,20,on?'#E1F1FB':'#B2D6ED',true,'center');
-   line(x+60,y+rowH*.26,x+60,y+rowH*.74,'#6B8DA5',1);
-   const tx=x+68,max=x+colW-tx-7;let size=Math.min(21.75,Math.max(18.5,rowH*.30)),multi=wrap(subjects[i],size,max,true);
-   while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{font(size,true);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(subjects[i],size,max,true)}
+   const yy=y+(rowH-4)/2,sz=single?26:18;check(x+(single?13:8),yy-sz/2,sz,on);
+   t(String(entry.id).padStart(2,'0'),x+(single?67:44),yy,single?28:20,on?'#E1F1FB':'#B2D6ED',true,'center');
+   line(x+(single?92:60),y+rowH*.26,x+(single?92:60),y+rowH*.74,'#6B8DA5',1);
+   const tx=x+(single?106:68),max=x+colW-tx-(single?15:7);let size=Math.min(single?32:21.75,Math.max(18.5,rowH*.30)),multi=wrap(entry.name,size,max,true);
+   while((multi.length*(size+2.5)>rowH-12||multi.length>3||multi.some(s=>{font(size,true);return g.measureText(s).width>max}))&&size>12){size-=.25;multi=wrap(entry.name,size,max,true)}
    // Apply the same 5% reduction to every fitted discipline title.
-   size*=.95;multi=wrap(subjects[i],size,max);
+   size*=.95;multi=wrap(entry.name,size,max);
    // Keep a consistent 1.28 line spacing and reserve vertical padding on every card.
-   while((size+(multi.length-1)*size*1.28>rowH-(multi.length>=3?15:12)||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>10){size-=.25;multi=wrap(subjects[i],size,max)}
+   while((size+(multi.length-1)*size*1.28>rowH-(multi.length>=3?15:12)||multi.some(s=>{nameFont(size);return g.measureText(s).width>max}))&&size>10){size-=.25;multi=wrap(entry.name,size,max)}
    const lh=size*1.28;
    multi.forEach((s,j)=>nameText(s,tx,yy+(j-(multi.length-1)/2)*lh,size));
  }
@@ -504,17 +515,19 @@ function makePoster(dim){
 }
 let renderSerial=0;
 const preview=$('preview'),fullPreview=$('fullPreview');
-function filename(){return 'evolucao-mba-'+done.size+'-de-'+subjects.length+'-vertical.png'}
+let posterFilename='evolucao-mba-vertical.png';
+function filename(){return posterFilename}
 function setImmersive(on){preview.classList.toggle('immersive',on);fullPreview.setAttribute('aria-label',on?'Sair da visualização em tela cheia':'Visualizar em tela cheia');fullPreview.setAttribute('aria-pressed',String(on))}
 async function renderPoster(){
- const serial=++renderSerial,btn=$('export');btn.disabled=true;$('download').disabled=true;$('share').disabled=true;posterBlob=null;fullPreview.disabled=true;
+ const serial=++renderSerial,btn=$('export'),selection=filter,completed=new Set(done);btn.disabled=true;$('download').disabled=true;$('share').disabled=true;posterBlob=null;fullPreview.disabled=true;
  $('poster').removeAttribute('src');$('exportnotice').textContent='Gerando imagem vertical em alta resolução…';
  try{
   if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 19px "MBA Inter"'),document.fonts.load('700 19px "MBA Inter"')]);
-  const dim=portraitDimensions(),canvas=makePoster(dim);
+  const dim=portraitDimensions(),canvas=makePoster(dim,selection,completed);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('canvas')), 'image/png'));
   if(serial!==renderSerial)return;
   if(posterURL)URL.revokeObjectURL(posterURL);
+  posterFilename='evolucao-mba-'+completed.size+'-de-'+subjects.length+(selection==='all'?'':'-'+(selection==='done'?'concluidas':'pendentes'))+'-vertical.png';
   posterBlob=blob;posterURL=URL.createObjectURL(blob);$('poster').src=posterURL;
   $('exportnotice').textContent='PNG · '+dim.width+' × '+dim.height+' pixels · Toque na imagem para ampliar';
   $('download').disabled=false;$('share').disabled=false;fullPreview.disabled=false;
